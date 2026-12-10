@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Dx Social v4.0 – Dashboard</title>
+  <link rel="icon" type="image/png" href="../icons/icon32.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,600,700&subset=vietnamese&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <!-- ============ TỔNG QUAN ============ -->
+    <section id="view-overview" class="view active">
+      <h1>Tổng quan</h1>
+      <div id="sessionBanner" class="banner warn hidden">
+        Chưa phát hiện phiên đăng nhập Facebook trên trình duyệt này. Hãy <a href="https://www.facebook.com" target="_blank">mở facebook.com và đăng nhập</a>, hoặc chọn một tài khoản đã lưu ở khung góc phải. <a id="ovRecheck"><b>Kiểm tra lại</b></a>
+      </div>
+      <div id="ovAccountsBar" class="platform-acc-bar"></div>
+      <div class="stats" id="stats"></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="toolbar"><h3 class="grow">Việc sắp chạy</h3><a data-goto="queue">Xem tất cả →</a></div>
+          <div id="ovJobs" class="list"></div>
+        </div>
+        <div class="card">
+          <div class="toolbar"><h3 class="grow">Hoạt động gần đây</h3><a data-goto="queue">Nhật ký →</a></div>
+          <div id="ovLogs" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ĐĂNG BÀI FACEBOOK ============ -->
+    <section id="view-compose" class="view">
+      <h1>Đăng bài Facebook</h1>
+      <div class="grid2 wide-left">
+        <div class="card">
+          <label class="check"><input type="checkbox" id="cpToProfile" /> Đăng lên Trang cá nhân đang dùng</label>
+
+          <label>Đăng lên Page của tài khoản này · <a data-goto="assets">quản lý Page</a></label>
+          <div id="cpPages" class="chips"></div>
+
+          <label>Đăng vào Nhóm đã lưu · <a data-goto="assets">quản lý Nhóm</a></label>
+          <div class="row">
+            <input id="cpGroupFilter" class="col" placeholder="Lọc nhóm…" />
+            <select id="cpGroupActor" style="max-width:240px" title="Danh tính khi đăng vào nhóm"></select>
+          </div>
+          <div class="mini-actions"><a id="cpGrpAll">Chọn tất cả</a> · <a id="cpGrpNone">Bỏ chọn</a></div>
+          <div id="cpGroups" class="checklist"></div>
+
+          <label>Nội dung bài viết</label>
+          <textarea id="cpMessage" rows="6" placeholder="Viết nội dung… Dùng {Chào cả nhà|Xin chào|Hello} để xoay vòng ngẫu nhiên cho từng nơi đăng."></textarea>
+
+          <label>Link đính kèm (tuỳ chọn)</label>
+          <input id="cpLink" type="url" placeholder="https://…" />
+
+          <div class="row">
+            <div class="col">
+              <label>Ảnh (tối đa 20)</label>
+              <input id="cpImages" type="file" accept="image/*" multiple />
+          <small class="muted">Chọn nhiều ảnh cùng lúc bằng Ctrl/Shift · Tối đa 20 ảnh.</small>
+            </div>
+            <div class="col">
+              <label>Hoặc video</label>
+              <input id="cpVideo" type="file" accept="video/*" />
+            </div>
+          </div>
+          <div id="cpPreviewImgs" class="thumbs"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>Bắt đầu lúc (bỏ trống = chạy ngay)</label>
+              <input id="cpSchedule" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ thao tác</label>
+              <select id="cpMode">
+                <option value="manual">Soạn sẵn, tôi tự bấm Đăng (an toàn)</option>
+                <option value="auto">Tự động bấm Đăng</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check"><input type="checkbox" id="cpFirstCommentEnabled" /> Tự bình luận đầu tiên ngay sau khi đăng</label>
+          <div id="cpFirstCommentBox" class="hidden">
+            <textarea id="cpFirstComment" rows="2" placeholder="Nội dung bình luận đầu tiên… (hỗ trợ {a|b})"></textarea>
+          </div>
+          <label class="check"><input type="checkbox" id="cpAutoLike" /> Tự thích bài viết sau khi đăng</label>
+          <small class="muted">Áp dụng khi tự động đăng lên Nhóm, Page và trang cá nhân. Bài chờ duyệt sẽ được bỏ qua; kết quả hiển thị trong nhật ký.</small>
+
+          <label class="check"><input type="checkbox" id="cpAutoShareGroups" /> Sau khi đăng lên Page/Cá nhân, tự share bài đó sang các nhóm bên dưới</label>
+          <div id="cpShareGroupsBox" class="hidden">
+            <input id="cpShareGroupFilter" placeholder="Lọc nhóm nhận share…" />
+            <div id="cpShareGroups" class="checklist"></div>
+          </div>
+
+          <div class="actions">
+            <button id="cpSubmit" class="primary">🚀 Đưa vào hàng đợi đăng bài</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Xem trước bài đăng</h3>
+          <div class="fbpreview">
+            <div class="fbhead">
+              <img id="pvAvatar" class="avatar" alt="" />
+              <div><b id="pvName">Tài khoản của bạn</b><small id="pvTime">Vừa xong</small></div>
+            </div>
+            <div id="pvText" class="fbtext"></div>
+            <div id="pvMedia" class="fbmedia"></div>
+            <div id="pvLink" class="fblink hidden"></div>
+          </div>
+          <h3>Trạng thái xếp hàng</h3>
+          <div id="cpResult" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SHARE FACEBOOK ============ -->
+    <section id="view-share" class="view">
+      <h1>Share bài Facebook</h1>
+      <div class="grid2 wide-left">
+        <div class="card">
+          <label>Link bài viết / nội dung cần share</label>
+          <div class="row">
+            <input id="shLink" class="col" type="url" placeholder="https://www.facebook.com/…" />
+            <button id="shPickPost" title="Chọn từ Bài viết của tôi">📰 Chọn bài</button>
+          </div>
+
+          <label>Lời dẫn kèm theo (tuỳ chọn)</label>
+          <textarea id="shMessage" rows="4" placeholder="Có thể dùng {a|b|c} để mỗi nhóm/Page có lời dẫn khác nhau"></textarea>
+
+          <label class="check"><input type="checkbox" id="shToProfile" /> Share lên Trang cá nhân của tôi</label>
+
+          <label>Share lên Page của tôi</label>
+          <div id="shPages" class="chips"></div>
+
+          <label>Share vào Nhóm đã tham gia (chạy tuần tự, tự giãn cách)</label>
+          <div class="row">
+            <input id="shGroupFilter" class="col" placeholder="Lọc nhóm…" />
+            <select id="shGroupActor" style="max-width:240px" title="Danh tính khi share vào nhóm"></select>
+          </div>
+          <div class="mini-actions"><a id="shAll">Chọn tất cả</a> · <a id="shNone">Bỏ chọn</a></div>
+          <div id="shGroups" class="checklist"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>Bắt đầu lúc (bỏ trống = ngay)</label>
+              <input id="shStart" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ thao tác</label>
+              <select id="shMode">
+                <option value="manual">Soạn sẵn, tôi tự bấm Đăng (an toàn)</option>
+                <option value="auto">Tự động bấm Đăng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions"><button id="shSubmit" class="primary">🔁 Bắt đầu Share</button></div>
+          <div id="shResult" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Cách hoạt động</h3>
+          <p class="muted">Extension mở lần lượt từng Page / Nhóm bằng phiên Facebook đang chọn, mở ô soạn bài, dán lời dẫn + link bài viết, chờ Facebook tải thẻ xem trước (preview) rồi bấm Đăng (hoặc giữ cửa sổ để bạn kiểm tra và bấm Đăng).</p>
+          <div class="banner warn">
+            Mẹo an toàn: không nên share cùng 1 link quá 10–15 nhóm/ngày; hãy dùng cú pháp <code>{lời dẫn 1|lời dẫn 2|lời dẫn 3}</code> để tránh trùng lặp nội dung.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COMMENT FACEBOOK ============ -->
+    <section id="view-comment" class="view">
+      <h1>Comment trên bài Facebook của mình</h1>
+      <div class="grid2">
+        <div class="card">
+          <h3>Comment ngay / hẹn giờ</h3>
+          <label>Comment dưới danh tính</label>
+          <select id="cmActor"></select>
+
+          <label>Link bài viết của bạn</label>
+          <div class="row">
+            <input id="cmUrl" class="col" type="url" placeholder="https://www.facebook.com/…/posts/…" />
+            <button id="cmPickPost" title="Chọn từ Bài của tôi">📰</button>
+          </div>
+
+          <label>Nội dung comment</label>
+          <textarea id="cmMessage" rows="3" placeholder="Nội dung bình luận… (hỗ trợ {a|b|c})"></textarea>
+
+          <label>Ảnh đính kèm (tuỳ chọn)</label>
+          <input id="cmImage" type="file" accept="image/*" multiple />
+          <small class="muted">Chọn nhiều ảnh cùng lúc bằng Ctrl/Shift · Tối đa 20 ảnh.</small>
+          <small class="muted">Số ảnh gửi được phụ thuộc vào khung bình luận của Facebook.</small>
+
+          <div class="row">
+            <div class="col">
+              <label>Hẹn giờ (bỏ trống = chạy ngay)</label>
+              <input id="cmTime" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ</label>
+              <select id="cmMode">
+                <option value="auto">Tự động gửi comment</option>
+                <option value="manual">Soạn sẵn, tôi tự bấm Enter</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions"><button id="cmSubmit" class="primary">💬 Đưa vào hàng đợi Comment</button></div>
+          <div id="cmResult" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Tự động trả lời bình luận Facebook</h3>
+          <div class="autoreply-master" id="fbAutoMasterBar">
+            <div class="autoreply-master-info">
+              <b id="fbAutoMasterTitle">⚪ Chế độ Auto-Reply Facebook</b>
+              <small id="fbAutoStatusText">Đang kiểm tra trạng thái…</small>
+            </div>
+            <label class="switch" title="Bật / Tắt tự động quét &amp; trả lời Facebook">
+              <input type="checkbox" id="fbAutoMasterToggle" />
+              <span></span>
+            </label>
+          </div>
+          <p class="muted">Tạo nhiều nhóm từ khoá với nhiều câu trả lời khác nhau (mỗi dòng 1 câu tự xoay vòng) và đính kèm ảnh riêng cho từng nhóm từ khoá. Hỗ trợ <code>{name}</code> và <code>{a|b}</code>.</p>
+
+          <label>Trả lời dưới danh tính</label>
+          <select id="arActor"></select>
+
+          <div class="row">
+            <div class="col">
+              <label>Phạm vi theo dõi</label>
+              <select id="arWatchMode">
+                <option value="post">1 bài viết cụ thể (link bài)</option>
+                <option value="feed">Các bài mới nhất trên Page / Trang cá nhân</option>
+              </select>
+            </div>
+            <div class="col hidden" id="arMaxBox" style="max-width:130px">
+              <label>Số bài mới</label>
+              <input id="arMaxPosts" type="number" min="1" max="10" value="3" />
+            </div>
+          </div>
+
+          <label id="arUrlLabel">Link bài viết cần theo dõi</label>
+          <div class="row">
+            <input id="arUrl" class="col" type="url" placeholder="https://www.facebook.com/…" />
+            <button id="arPick" title="Chọn nhanh">📰</button>
+          </div>
+
+          <div id="arPairsBox" class="pairs-list"></div>
+          <button type="button" id="arAddPair" class="btn-add-pair">＋ Thêm nhóm từ khoá &amp; câu trả lời khác</button>
+
+          <div class="actions">
+            <button id="arAdd" class="primary">💾 Lưu bộ quy tắc</button>
+            <button id="arCancelEdit" class="hidden">Huỷ sửa</button>
+            <button id="arRun">▶ Quét &amp; trả lời ngay</button>
+          </div>
+          <div id="arScanResult" class="list"></div>
+          <div id="arList" class="list" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSTAGRAM (ĐĂNG BÀI & ĐĂNG/SHARE LÊN TIN) ============ -->
+    <section id="view-instagram" class="view">
+      <h1>📸 Instagram – Tự đăng bài &amp; Share lên Tin</h1>
+      <div id="igAccountCard" class="platform-acc-card"></div>
+
+      <div class="grid2">
+        <!-- Cột trái: Đăng bài Feed IG -->
+        <div class="card">
+          <h3>🖼️ Đăng bài Instagram (Feed)</h3>
+          <p class="muted">Tự động mở hộp tạo bài trên <code>instagram.com</code>, tải lên 1 hoặc nhiều ảnh/video, thêm chú thích và chia sẻ.</p>
+
+          <label>Chọn ảnh hoặc video (bắt buộc với Instagram)</label>
+          <input id="igFiles" type="file" accept="image/*,video/*" multiple />
+          <div id="igThumbs" class="thumbs"></div>
+
+          <label>Chú thích bài viết (Caption)</label>
+          <textarea id="igCaption" rows="5" placeholder="Viết chú thích Instagram… Hỗ trợ {a|b|c} xoay vòng câu chữ."></textarea>
+
+          <div class="row">
+            <div class="col">
+              <label>Hẹn giờ đăng (bỏ trống = chạy ngay)</label>
+              <input id="igSchedule" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ</label>
+              <select id="igMode">
+                <option value="manual">Soạn sẵn, tôi tự bấm Chia sẻ</option>
+                <option value="auto">Tự động bấm Chia sẻ</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check" style="margin-top:14px">
+            <input type="checkbox" id="igAlsoStory" /> 📲 Đồng thời share bài này lên Tin (Story) ngay sau khi đăng
+          </label>
+          <div id="igAlsoStoryBox" class="hidden">
+            <label>Chữ ngắn đính lên khung Tin 9:16 (tuỳ chọn)</label>
+            <input id="igAlsoStoryText" placeholder="Ví dụ: Bài viết mới trên trang – ghé xem nhé! ✨" />
+          </div>
+
+          <div class="actions">
+            <button id="igPostSubmit" class="primary">📸 Đưa bài Instagram vào hàng đợi</button>
+          </div>
+          <div id="igPostResult" class="list"></div>
+        </div>
+
+        <!-- Cột phải: Đăng / Share riêng lên Tin (Story) -->
+        <div class="card">
+          <h3>📲 Đăng / Share bài lên Tin (Instagram Story)</h3>
+          <p class="muted">Chọn ảnh từ máy <b>hoặc</b> dán link bài đăng / Reel Instagram (<code>instagram.com/p/…</code>) để tự dựng khung Tin <code>9:16 (1080×1920)</code> bo góc và chia sẻ thẳng lên Tin của bạn.</p>
+
+          <label>Ảnh đưa lên Tin (hoặc bỏ trống nếu dán link bài viết bên dưới)</label>
+          <input id="stIgImage" type="file" accept="image/*" />
+
+          <label>Hoặc dán link bài đăng / Reel Instagram cần share lên Tin</label>
+          <input id="stIgPostUrl" type="url" placeholder="https://www.instagram.com/p/… hoặc /reel/…" />
+
+          <label>Dòng chữ / thông điệp phủ lên Tin (tuỳ chọn)</label>
+          <textarea id="stIgCaption" rows="2" placeholder="Ví dụ: Hàng mới về hôm nay – nhắn tin cho shop nhé!"></textarea>
+
+          <label>Nhãn đường dẫn hiển thị trên Tin (tuỳ chọn)</label>
+          <input id="stIgLink" placeholder="Ví dụ: instagram.com/shopcuaban hoặc link sản phẩm" />
+
+          <div class="story-preview" id="stIgPreview">
+            <div class="story-user-head" id="stIgUserHead"></div>
+            <img id="stIgPvImg" class="hidden" alt="" />
+            <div id="stIgPvEmpty" style="font-size:12px;opacity:.7;text-align:center">Xem trước khung Tin 9:16</div>
+            <div id="stIgPvCap" class="story-cap hidden"></div>
+            <div id="stIgPvLink" class="story-link hidden"></div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label>Hẹn giờ lên Tin</label>
+              <input id="stIgSchedule" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ</label>
+              <select id="stIgMode">
+                <option value="manual">Mở sẵn Tin, tôi tự bấm Đăng</option>
+                <option value="auto">Tự bấm "Thêm vào tin của bạn"</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="igStorySubmit" class="primary">📲 Đưa lên Tin Instagram</button>
+          </div>
+          <div id="igStoryResult" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THREADS (ĐĂNG BÀI & AUTO-REPLY TỪ KHOÁ) ============ -->
+    <section id="view-threads" class="view">
+      <h1>🧵 Threads – Tự đăng bài &amp; Trả lời comment theo từ khoá</h1>
+      <div id="thAccountCard" class="platform-acc-card"></div>
+
+      <div class="grid2">
+        <!-- Cột trái: Đăng bài Threads -->
+        <div class="card">
+          <h3>✍️ Đăng bài tự động trên Threads</h3>
+          <p class="muted">Mở hộp tạo Thread trên <code>threads.com</code>, điền nội dung, đính kèm ảnh/video hoặc link và đăng tự động.</p>
+
+          <label>Nội dung Thread</label>
+          <textarea id="thMessage" rows="6" placeholder="Chia sẻ góc nhìn hoặc câu chuyện của bạn… Dùng {a|b|c} để xoay vòng nội dung."></textarea>
+
+          <label>Link đính kèm (tuỳ chọn)</label>
+          <input id="thLink" type="url" placeholder="https://…" />
+
+          <label>Ảnh / Video đính kèm (tuỳ chọn)</label>
+          <input id="thFiles" type="file" accept="image/*,video/*" multiple />
+          <small class="muted">Chọn nhiều ảnh cùng lúc bằng Ctrl/Shift · Tối đa 20 ảnh.</small>
+          <div id="thThumbs" class="thumbs"></div>
+
+          <div class="row">
+            <div class="col">
+              <label>Hẹn giờ đăng (bỏ trống = chạy ngay)</label>
+              <input id="thSchedule" type="datetime-local" />
+            </div>
+            <div class="col">
+              <label>Chế độ</label>
+              <select id="thMode">
+                <option value="manual">Soạn sẵn, tôi tự bấm Đăng</option>
+                <option value="auto">Tự động bấm Đăng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="thPostSubmit" class="primary">🧵 Đưa bài Threads vào hàng đợi</button>
+          </div>
+          <div id="thPostResult" class="list"></div>
+        </div>
+
+        <!-- Cột phải: Auto-reply comment Threads -->
+        <div class="card">
+          <h3>🤖 Tự động trả lời comment trên Threads</h3>
+          <div class="autoreply-master" id="thAutoMasterBar">
+            <div class="autoreply-master-info">
+              <b id="thAutoMasterTitle">⚪ Chế độ Auto-Reply Threads</b>
+              <small id="thAutoStatusText">Đang kiểm tra trạng thái…</small>
+            </div>
+            <label class="switch" title="Bật / Tắt tự động quét &amp; trả lời Threads">
+              <input type="checkbox" id="thAutoMasterToggle" />
+              <span></span>
+            </label>
+          </div>
+          <p class="muted">Tạo nhiều nhóm từ khoá với nhiều câu trả lời khác nhau (mỗi dòng 1 câu tự bốc ngẫu nhiên) kèm ảnh đính kèm cho từng nhóm. Dùng <code>{name}</code> để gắn <code>@username</code> và <code>{a|b}</code> để xoay vòng từ ngữ.</p>
+
+          <div class="row">
+            <div class="col">
+              <label>Phạm vi theo dõi</label>
+              <select id="thWatchMode">
+                <option value="profile">Các bài mới nhất trên trang Threads của tôi</option>
+                <option value="post">1 bài Threads cụ thể (dán link bài)</option>
+              </select>
+            </div>
+            <div class="col" id="thMaxBox" style="max-width:130px">
+              <label>Số bài mới</label>
+              <input id="thMaxPosts" type="number" min="1" max="10" value="3" />
+            </div>
+          </div>
+
+          <div id="thUrlBox" class="hidden">
+            <label>Link bài Threads cụ thể</label>
+            <input id="thWatchUrl" type="url" placeholder="https://www.threads.com/@username/post/…" />
+          </div>
+
+          <div id="thPairsBox" class="pairs-list"></div>
+          <button type="button" id="thAddPair" class="btn-add-pair">＋ Thêm nhóm từ khoá &amp; câu trả lời khác</button>
+
+          <div class="actions">
+            <button id="thRuleAdd" class="primary">💾 Lưu bộ quy tắc Threads</button>
+            <button id="thCancelEdit" class="hidden">Huỷ sửa</button>
+            <button id="thRuleRun">▶ Quét &amp; trả lời ngay</button>
+          </div>
+          <div id="thScanResult" class="list"></div>
+          <div id="thRuleList" class="list" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUẢN LÝ PAGE, NHÓM & BÀI ============ -->
+    <section id="view-assets" class="view">
+      <h1>Page, Nhóm &amp; Bài viết Facebook</h1>
+      <div class="grid2">
+        <div class="card">
+          <h3>📄 Page của tôi <span id="pgCount" class="badge">0</span></h3>
+          <p class="muted">Lưu các Fanpage thuộc tài khoản đang chọn (kèm avatar &amp; Page ID số để tự chuyển danh tính).</p>
+          <div class="row">
+            <input id="pgUrl" class="col" placeholder="Link Page (vd: facebook.com/tenpage)" />
+            <input id="pgName" class="col" placeholder="Tên Page (tuỳ chọn)" />
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input id="pgFbId" class="col" placeholder="Page ID số (bỏ trống = tự dò)" />
+            <button id="pgAdd">＋ Thêm Page</button>
+            <button id="pgScan" class="primary">🔍 Tự quét Page</button>
+          </div>
+          <div id="pgList" class="list" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h3>👥 Nhóm đã tham gia <span id="grCount" class="badge">0</span></h3>
+          <p class="muted">Danh sách hội nhóm của tài khoản đang chọn để đăng bài &amp; share bài.</p>
+          <div class="row">
+            <input id="grUrl" class="col" placeholder="Link nhóm (facebook.com/groups/…)" />
+            <input id="grName" class="col" placeholder="Tên nhóm" />
+            <button id="grAdd">＋</button>
+          </div>
+          <div class="actions">
+            <button id="grScan" class="primary">🔍 Tự quét nhóm đã tham gia</button>
+          </div>
+          <p id="grScanProgress" class="muted" role="status" aria-live="polite"></p>
+          <div id="grList" class="list" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <h3 class="grow">📰 Bài viết của tôi <span id="mpCount" class="badge">0</span></h3>
+          <select id="mpScanSource" style="min-width:220px"></select>
+          <button id="mpScan">🔍 Quét bài mới từ nguồn này</button>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <input id="mpUrl" class="col" placeholder="Dán link bài viết của bạn để lưu dùng nhanh (Comment / Share / Boost)…" />
+          <input id="mpTitle" class="col" placeholder="Ghi chú / tiêu đề ngắn" />
+          <button id="mpAdd">＋ Lưu bài</button>
+        </div>
+        <div id="mpList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ============ QUẢNG CÁO ============ -->
+    <section id="view-ads" class="view">
+      <h1>Quảng cáo (Ads Manager)</h1>
+      <div class="card">
+        <div class="row" style="align-items:center; flex-wrap:wrap">
+          <div class="col" id="adConnInfo">Chưa kết nối phiên Ads Manager.</div>
+          <button id="adConnect" class="primary">⚡ Kết nối từ phiên Ads Manager</button>
+          <button id="adDisconnect" class="danger hidden">Ngắt kết nối</button>
+        </div>
+        <details>
+          <summary>Hoặc dán Access Token thủ công</summary>
+          <div class="row" style="margin-top:8px">
+            <input id="adManualToken" class="col" type="password" placeholder="Dán chuỗi EAA… từ Ads Manager" />
+            <button id="adManualBtn">Kết nối bằng token</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="toolbar">
+        <select id="adAccount"></select>
+        <select id="adPreset">
+          <option value="today">Hôm nay</option>
+          <option value="yesterday">Hôm qua</option>
+          <option value="last_7d" selected>7 ngày</option>
+          <option value="last_30d">30 ngày</option>
+          <option value="maximum">Toàn thời gian</option>
+        </select>
+        <button id="adReload">↻ Tải lại</button>
+      </div>
+
+      <div class="stats" id="adStats"></div>
+
+      <div class="card">
+        <h3>Chiến dịch</h3>
+        <div class="table-wrap">
+          <table id="adTable">
+            <thead><tr><th>Bật</th><th>Tên chiến dịch</th><th>Trạng thái</th><th>Ngân sách/ngày</th><th>Chi tiêu</th><th>Hiển thị</th><th>Tiếp cận</th><th>Click</th><th>CTR</th><th>CPC</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🚀 Quảng cáo bài viết (Boost Post)</h3>
+        <div class="row">
+          <div class="col"><label>Page chạy quảng cáo</label><select id="bsPage"></select></div>
+          <div class="col"><label>Chọn bài từ Page (nếu tải được)</label><select id="bsPost"></select></div>
+        </div>
+        <label>Hoặc dán link bài viết / ID dạng <code>PAGEID_POSTID</code></label>
+        <div class="row">
+          <input id="bsCustomPost" class="col" placeholder="https://www.facebook.com/…/posts/… hoặc 123456_789012" />
+          <button id="bsPickMyPost" title="Chọn từ Bài của tôi">📰</button>
+        </div>
+        <div class="row">
+          <div class="col"><label>Tên chiến dịch</label><input id="bsName" placeholder="Boost bài viết…" /></div>
+          <div class="col"><label>Ngân sách / ngày (<span id="bsCur">VND</span>)</label><input id="bsBudget" type="number" min="1" value="100000" /></div>
+          <div class="col"><label>Số ngày chạy</label><input id="bsDays" type="number" min="1" value="3" /></div>
+        </div>
+        <div class="row">
+          <div class="col"><label>Quốc gia (mã, phẩy)</label><input id="bsCountries" value="VN" /></div>
+          <div class="col"><label>Tuổi từ</label><input id="bsAgeMin" type="number" min="18" max="65" value="18" /></div>
+          <div class="col"><label>đến</label><input id="bsAgeMax" type="number" min="18" max="65" value="65" /></div>
+          <div class="col"><label>Giới tính</label>
+            <select id="bsGender"><option value="">Tất cả</option><option value="1">Nam</option><option value="2">Nữ</option></select>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="bsActivate" /> Bật chạy ngay (bỏ chọn = tạo ở trạng thái Tạm dừng để bạn kiểm tra lại trong Ads Manager)</label>
+        <div class="actions"><button id="bsSubmit" class="primary">Tạo chiến dịch Boost</button></div>
+        <div id="bsResult" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ============ HÀNG ĐỢI ============ -->
+    <section id="view-queue" class="view">
+      <h1>Hàng đợi &amp; Nhật ký</h1>
+      <div class="card">
+        <div class="toolbar"><h3 class="grow">Hàng đợi thao tác đa nền tảng</h3><button id="qClear">🧹 Xoá việc đã xong</button></div>
+        <div class="table-wrap">
+          <table id="qTable">
+            <thead><tr><th>Thời gian</th><th>Loại</th><th>Danh tính</th><th>Đích</th><th>Chế độ</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><h3 class="grow">Nhật ký hoạt động</h3><button id="lgClear">Xoá nhật ký</button></div>
+        <div id="lgList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ============ CÀI ĐẶT & ĐA TÀI KHOẢN ============ -->
+    <section id="view-settings" class="view">
+      <h1>Tài khoản &amp; Cài đặt</h1>
+
+      <div class="card">
+        <div class="toolbar">
+          <h3 class="grow">📘 Tài khoản Facebook đã lưu</h3>
+          <button id="stCheckFb">🔄 Làm mới FB</button>
+          <button id="stAddAcc" class="primary">＋ Thêm tài khoản FB</button>
+        </div>
+        <p class="muted">Chuyển đổi 1 chạm giữa nhiều tài khoản ngay trên cùng trình duyệt. <b>Lưu ý:</b> bấm nút <b>"＋ Thêm tài khoản"</b> ở đây thay vì bấm "Đăng xuất" trên mạng xã hội để giữ nguyên phiên đăng nhập cũ.</p>
+        <div id="stAccountsList" class="acc-grid"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="toolbar">
+            <h3 class="grow">📸 Tài khoản Instagram</h3>
+            <button id="stAddIg" class="primary">＋ Thêm acc IG</button>
+          </div>
+          <div id="stIgAccountsList" class="acc-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <h3 class="grow">🧵 Tài khoản Threads</h3>
+            <button id="stAddTh" class="primary">＋ Thêm acc Threads</button>
+          </div>
+          <div id="stThAccountsList" class="acc-grid"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Giao diện &amp; Chế độ thao tác</h3>
+          <label>Chế độ Sáng / Tối</label>
+          <select id="stTheme">
+            <option value="system">🖥️ Tự động theo hệ thống (System)</option>
+            <option value="light">☀️ Giao diện Sáng (Cam Pastel Light)</option>
+            <option value="dark">🌙 Giao diện Tối (Cam Pastel Dark)</option>
+          </select>
+
+          <label>Chế độ thao tác mặc định</label>
+          <select id="stDefaultMode">
+            <option value="manual">Soạn sẵn, tôi tự bấm Đăng (khuyên dùng)</option>
+            <option value="auto">Tự động bấm Đăng / Gửi</option>
+          </select>
+          <label class="check"><input type="checkbox" id="stBackgroundMode" /> Chạy nền khi tự động đăng/gửi (cửa sổ thu nhỏ)</label>
+          <label>Phiên bản Graph API (cho tab Quảng cáo)</label>
+          <input id="stApiVersion" value="v23.0" />
+        </div>
+
+        <div class="card">
+          <h3>Giới hạn an toàn chống khoá tài khoản</h3>
+          <div class="row">
+            <div class="col"><label>Giãn cách tối thiểu (giây)</label><input id="stDelayMin" type="number" min="20" /></div>
+            <div class="col"><label>Giãn cách tối đa (giây)</label><input id="stDelayMax" type="number" min="30" /></div>
+          </div>
+          <div class="row">
+            <div class="col"><label>Số bài vào nhóm tối đa / ngày / acc</label><input id="stGroupDaily" type="number" min="1" max="100" /></div>
+            <div class="col"><label>Tổng thao tác tối đa / ngày / acc</label><input id="stActionDaily" type="number" min="1" max="300" /></div>
+          </div>
+          <label>Chu kỳ quét auto-reply comment FB &amp; Threads (phút)</label>
+          <input id="stPoll" type="number" min="2" />
+          <div class="actions"><button id="stSave" class="primary">💾 Lưu cài đặt</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ SIDEBAR BÊN TAY PHẢI ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-left"><img src="../icons/icon48.png" alt="Panda" /> <span>Dx Social</span></div>
+      <span class="brand-ver">v4.0</span>
+    </div>
+
+    <div class="acc-box">
+      <div class="acc-current" id="accHeader" title="Bấm để chuyển đổi tài khoản Facebook / Instagram / Threads"></div>
+      <div class="acc-mini-social" id="accMiniSocial"></div>
+      <div class="acc-drawer hidden" id="accDrawer"></div>
+    </div>
+
+    <div class="nav-label">Menu tính năng</div>
+    <nav id="nav">
+      <a data-view="overview" class="active"><span class="nav-text">🏠 Tổng quan</span></a>
+      <a data-view="compose"><span class="nav-text">✍️ Đăng bài FB</span></a>
+      <a data-view="share"><span class="nav-text">🔁 Share bài FB</span></a>
+      <a data-view="comment"><span class="nav-text">💬 Comment FB</span></a>
+      <a data-view="instagram"><span class="nav-text">📸 Instagram &amp; Tin</span></a>
+      <a data-view="threads"><span class="nav-text">🧵 Threads &amp; Auto-Rep</span></a>
+      <a data-view="assets"><span class="nav-text">🗂️ Page, Nhóm &amp; Bài</span></a>
+      <a data-view="ads"><span class="nav-text">📣 Quảng cáo</span></a>
+      <a data-view="queue"><span class="nav-text">⏱️ Hàng đợi &amp; Nhật ký</span><span id="navQueuePill" class="nav-pill hidden">0</span></a>
+      <a data-view="settings"><span class="nav-text">⚙️ Tài khoản &amp; Cài đặt</span></a>
+    </nav>
+  </aside>
+
+  <div id="toast"></div>
+
+  <dialog id="pickDialog">
+    <h3>Chọn bài viết đã lưu</h3>
+    <div id="pickList" class="list" style="max-height:55vh"></div>
+    <div class="actions"><button id="pickClose">Đóng</button></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

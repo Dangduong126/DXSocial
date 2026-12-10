@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Dx Social",
+  "version": "4.0",
+  "description": "Tự động hoá Facebook, Instagram & Threads (đăng bài, đăng Tin, trả lời comment, chạy ADS) trên phiên trình duyệt.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "tabs",
+    "scripting",
+    "cookies",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://*.facebook.com/*",
+    "https://graph.facebook.com/*",
+    "https://*.instagram.com/*",
+    "https://*.threads.com/*",
+    "https://*.threads.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Dx Social",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:;"
+  }
+}
